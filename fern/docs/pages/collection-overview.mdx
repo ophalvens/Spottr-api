@@ -1,0 +1,62 @@
+---
+title: Overview
+---
+
+# TL;DR;
+
+Met deze API kan je **waarnemingen** van dieren en planten ophalen, toevoegen, aanpassen en verwijderen.
+
+Je kan een waarneming **liken** en je kan er een **opmerking** aan toevoegen.
+
+Je kan de lijst van alle gebruikers ophalen.
+Je kan de lijst van likes van een gebruiker ophalen.
+Je kan de lijst van waarnemingen gemaakt door een gebruiker ophalen.
+Je kan de lijst van categorieën ophalen.
+
+Als gebruiker kan je al jouw eigen gegevens ophalen, en jouw **alias** en **afbeelding** aanpassen.
+
+Een waarneming kan enkel gewijzigd en verwijderd worden door de gebruiker die ze heeft aangemaakt.
+
+Een gebruiker kan een (niet-eigen) waarneming liken of een like weer verwijderen.
+
+Een gebruiker kan aan iedere (niet-eigen) waarneming maximum 1 opmerking toevoegen (we willen spammers voorkomen).
+Een gebruiker kan een eigen opmerking aanpassen of verwijderen.
+
+## Locatie
+
+Een waarneming kan optioneel een locatie hebben: **latitude** en **longitude** (Double, decimale graden, bv. 51.0543 en 3.7174). Ze zijn allebei ingevuld, of allebei null.
+
+## Authenticatie
+
+Iedere request moet je voorzien van Authorization: Bearer token.
+Dit token is een individueel token en ontvang je van je docent. Vul het in bij de variabele **bearer_token**.
+
+## Requests
+
+- Gegevens versturen gebeurt altijd met **POST** en **form-data** (ook voor aanpassingen).
+- Een **:id** of **:id2** in de url vervang je door het id van de waarneming of opmerking (in Postman via het tabblad Params).
+- Datums verstuur je als **YYYY-MM-DD**.
+
+# Responses
+
+Alle responses komen in de vorm van JSON, met
+
+- **status**: Int
+    - 200: ok
+    - 204: ok, geen aanpassing / geen body
+    - 400: er ging iets fout, vermoedelijk omdat je request niet in de juiste vorm was
+    - 403: Forbidden (geen Bearer token meegegeven, of je probeert iets van een andere gebruiker aan te passen)
+    - 404: resource kan niet gevonden worden / id die je meegaf bestaat niet
+    - 405: Incorrect Http method gebruikt
+    - 500: er ging iets fout op de server
+    - 501: dit is nog niet geïmplementeerd
+
+Afhankelijk van het endpoint en het succes of falen van deze request, zal de response 1 of meerdere van de volgende zaken bevatten:
+
+- **message**: String (boodschap ivm resultaat van de request)
+- **data**: **\[ \]** een lijst met objecten **{ }**, indien de request een lijst van 0, 1 of meerdere items terug zou kunnen geven
+- **data**: **{ }** een object met daarin de gegevens van het opgevraagde endpoint
+- **id**: het id van een net-aangemaakte record
+- **ontbrekendeVelden**: **\[ \]** een lijst met Strings van velden die niet in de request aanwezig waren, maar wel vereist zijn
+
+Bekijk bij ieder endpoint de **voorbeelden** (examples) voor de exacte vorm van de responses.

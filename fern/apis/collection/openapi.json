@@ -1,0 +1,2326 @@
+{
+  "info": {
+    "title": "SPOTTR",
+    "version": "1.0.0",
+    "description": "# TL;DR;\n\nMet deze API kan je **waarnemingen** van dieren en planten ophalen, toevoegen, aanpassen en verwijderen.\n\nJe kan een waarneming **liken** en je kan er een **opmerking** aan toevoegen.\n\nJe kan de lijst van alle gebruikers ophalen.\nJe kan de lijst van likes van een gebruiker ophalen.\nJe kan de lijst van waarnemingen gemaakt door een gebruiker ophalen.\nJe kan de lijst van categorieën ophalen.\n\nAls gebruiker kan je al jouw eigen gegevens ophalen, en jouw **alias** en **afbeelding** aanpassen.\n\nEen waarneming kan enkel gewijzigd en verwijderd worden door de gebruiker die ze heeft aangemaakt.\n\nEen gebruiker kan een (niet-eigen) waarneming liken of een like weer verwijderen.\n\nEen gebruiker kan aan iedere (niet-eigen) waarneming maximum 1 opmerking toevoegen (we willen spammers voorkomen).\nEen gebruiker kan een eigen opmerking aanpassen of verwijderen.\n\n## Locatie\n\nEen waarneming kan optioneel een locatie hebben: **latitude** en **longitude** (Double, decimale graden, bv. 51.0543 en 3.7174). Ze zijn allebei ingevuld, of allebei null.\n\n## Authenticatie\n\nIedere request moet je voorzien van Authorization: Bearer token.\nDit token is een individueel token en ontvang je van je docent. Vul het in bij de variabele **bearer_token**.\n\n## Requests\n\n- Gegevens versturen gebeurt altijd met **POST** en **form-data** (ook voor aanpassingen).\n- Een **:id** of **:id2** in de url vervang je door het id van de waarneming of opmerking (in Postman via het tabblad Params).\n- Datums verstuur je als **YYYY-MM-DD**.\n\n# Responses\n\nAlle responses komen in de vorm van JSON, met\n\n- **status**: Int\n    - 200: ok\n    - 204: ok, geen aanpassing / geen body\n    - 400: er ging iets fout, vermoedelijk omdat je request niet in de juiste vorm was\n    - 403: Forbidden (geen Bearer token meegegeven, of je probeert iets van een andere gebruiker aan te passen)\n    - 404: resource kan niet gevonden worden / id die je meegaf bestaat niet\n    - 405: Incorrect Http method gebruikt\n    - 500: er ging iets fout op de server\n    - 501: dit is nog niet geïmplementeerd\n\nAfhankelijk van het endpoint en het succes of falen van deze request, zal de response 1 of meerdere van de volgende zaken bevatten:\n\n- **message**: String (boodschap ivm resultaat van de request)\n- **data**: **\\[ \\]** een lijst met objecten **{ }**, indien de request een lijst van 0, 1 of meerdere items terug zou kunnen geven\n- **data**: **{ }** een object met daarin de gegevens van het opgevraagde endpoint\n- **id**: het id van een net-aangemaakte record\n- **ontbrekendeVelden**: **\\[ \\]** een lijst met Strings van velden die niet in de request aanwezig waren, maar wel vereist zijn\n\nBekijk bij ieder endpoint de **voorbeelden** (examples) voor de exacte vorm van de responses."
+  },
+  "tags": [
+    {
+      "name": "gebruikers",
+      "description": "Gebruikers ophalen en je eigen gegevens aanpassen."
+    },
+    {
+      "name": "waarnemingen",
+      "description": "Waarnemingen ophalen, toevoegen, aanpassen en verwijderen."
+    },
+    {
+      "name": "likes",
+      "description": "Waarnemingen liken en likes weer verwijderen."
+    },
+    {
+      "name": "opmerkingen",
+      "description": "Opmerkingen bij waarnemingen. Maximum 1 opmerking per gebruiker per (niet-eigen) waarneming."
+    },
+    {
+      "name": "categorieen",
+      "description": "Vaste lijst van categorieën."
+    },
+    {
+      "name": "logs",
+      "description": "**Enkel voor docenten**, sorry ;-)"
+    }
+  ],
+  "paths": {
+    "/spottr/api/logs": {
+      "get": {
+        "tags": [
+          "logs"
+        ],
+        "summary": "logs",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          }
+        },
+        "description": "Haal **de laatste 1000** bewerkingen op de API op.\n\n**Enkel voor docenten**, sorry ;-)",
+        "operationId": "getSpottrApiLogs",
+        "x-fern-sdk-group-name": [
+          "logs"
+        ],
+        "x-fern-sdk-method-name": "logs"
+      }
+    },
+    "/spottr/api/gebruiker": {
+      "get": {
+        "tags": [
+          "gebruikers"
+        ],
+        "summary": "gebruiker",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "naam",
+                        "voornaam",
+                        "nummer",
+                        "laatstActief",
+                        "alias",
+                        "afbeelding"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "naam": {
+                          "type": "string"
+                        },
+                        "alias": {
+                          "type": "string"
+                        },
+                        "nummer": {
+                          "type": "string"
+                        },
+                        "voornaam": {
+                          "type": "string"
+                        },
+                        "afbeelding": {
+                          "type": "string",
+                          "format": "uri"
+                        },
+                        "laatstActief": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "status": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "examples": {
+                  "200_OK": {
+                    "value": {
+                      "data": {
+                        "id": 3,
+                        "naam": "Peeters",
+                        "alias": "Vogelaar",
+                        "nummer": "r0123456",
+                        "voornaam": "Lotte",
+                        "afbeelding": "https://stevenop.be/spottr/img/gebruikers/3.png",
+                        "laatstActief": "2026-11-14 10:12:44"
+                      },
+                      "status": 200
+                    },
+                    "summary": "200 OK"
+                  }
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "description": "Haal de gegevens op van de ingelogde gebruiker.\n\n- **status**: Int\n- **data**: **{ }** met\n    - **id**: Int\n    - **naam**: String\n    - **voornaam**: String\n    - **nummer**: String\n    - **laatstActief**: String (timestamp)\n    - **alias**: String\n    - **afbeelding**: String (volledige url, of null)",
+        "operationId": "getSpottrApiGebruiker",
+        "x-fern-sdk-group-name": [
+          "gebruikers"
+        ],
+        "x-fern-sdk-method-name": "gebruiker"
+      },
+      "post": {
+        "tags": [
+          "gebruikers"
+        ],
+        "summary": "gebruiker",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "200_OK": {
+                    "value": {
+                      "status": 200,
+                      "message": "Gebruiker werd aangepast"
+                    },
+                    "summary": "200 OK"
+                  }
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "ontbrekendeVelden"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "ontbrekendeVelden": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "400_Ontbrekende_velden": {
+                    "value": {
+                      "status": 400,
+                      "message": "Niet alle vereiste velden werden meegegeven",
+                      "ontbrekendeVelden": [
+                        "alias"
+                      ]
+                    },
+                    "summary": "400 Ontbrekende velden"
+                  }
+                }
+              }
+            },
+            "description": "Bad Request"
+          }
+        },
+        "description": "Pas de gegevens van de ingelogde gebruiker aan.\n\nMet **afbeelding** kan je een bestand mee opladen. Dit is optioneel. Als je dit niet meegeeft, wordt dit genegeerd.\n\nMet **verwijderAfbeelding** kan je een eerder opgeladen afbeelding weer verwijderen (true). Als deze niet wordt meegegeven, of de waarde false wordt meegegeven, wordt dit genegeerd.\n\n**Request**\n\n- **alias**: String (20)\n- **afbeelding**: File (optioneel)\n- **verwijderAfbeelding**: \"false\" of \"true\" (optioneel, default \"false\")\n\n**Response**\n\n- **status**: Int\n- **message**: String\n\nIndien de request het veld alias ontbrak, ook\n\n- **ontbrekendeVelden**: \\[ \\] met 1 of meer Strings",
+        "operationId": "postSpottrApiGebruiker",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "alias",
+                  "afbeelding",
+                  "verwijderAfbeelding"
+                ],
+                "properties": {
+                  "alias": {
+                    "type": "string"
+                  },
+                  "afbeelding": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "verwijderAfbeelding": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-fern-sdk-group-name": [
+          "gebruikers"
+        ],
+        "x-fern-sdk-method-name": "gebruiker"
+      }
+    },
+    "/spottr/api/logs/{id}": {
+      "get": {
+        "tags": [
+          "logs"
+        ],
+        "summary": "logs/:id",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string"
+            },
+            "example": "3",
+            "required": true,
+            "description": "id van de gebruiker"
+          }
+        ],
+        "description": "Haal **alle bewerkingen** van de **gebruiker** met **:id** op.\n\n**Enkel voor docenten**, sorry ;-)",
+        "operationId": "getSpottrApiLogsId",
+        "x-fern-sdk-group-name": [
+          "logs"
+        ],
+        "x-fern-sdk-method-name": "logs/:id"
+      }
+    },
+    "/spottr/api/gebruikers": {
+      "get": {
+        "tags": [
+          "gebruikers"
+        ],
+        "summary": "gebruikers",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "alias",
+                          "afbeelding",
+                          "aantalWaarnemingen"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "alias": {
+                            "type": "string"
+                          },
+                          "afbeelding": {
+                            "type": "string",
+                            "format": "uri"
+                          },
+                          "aantalWaarnemingen": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    },
+                    "status": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "examples": {
+                  "200_OK": {
+                    "value": {
+                      "data": [
+                        {
+                          "id": 3,
+                          "alias": "Vogelaar",
+                          "afbeelding": "https://stevenop.be/spottr/img/gebruikers/3.png",
+                          "aantalWaarnemingen": 6
+                        },
+                        {
+                          "id": 5,
+                          "alias": "Natuurfan",
+                          "afbeelding": null,
+                          "aantalWaarnemingen": 2
+                        }
+                      ],
+                      "status": 200
+                    },
+                    "summary": "200 OK"
+                  }
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "description": "Haal een lijst op van alle gebruikers.\n\n- **status**: Int\n- **data**: **\\[ \\]** van **{ }** met\n    - **id**: Int\n    - **alias**: String\n    - **afbeelding**: String (volledige url, of null)\n    - **aantalWaarnemingen**: Int",
+        "operationId": "getSpottrApiGebruikers",
+        "x-fern-sdk-group-name": [
+          "gebruikers"
+        ],
+        "x-fern-sdk-method-name": "gebruikers"
+      }
+    },
+    "/spottr/api/categorieen": {
+      "get": {
+        "tags": [
+          "categorieen"
+        ],
+        "summary": "categorieen",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "categorie",
+                          "aantalWaarnemingen"
+                        ],
+                        "properties": {
+                          "categorie": {
+                            "type": "string"
+                          },
+                          "aantalWaarnemingen": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    },
+                    "status": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "examples": {
+                  "200_OK": {
+                    "value": {
+                      "data": [
+                        {
+                          "categorie": "Vogels",
+                          "aantalWaarnemingen": 14
+                        },
+                        {
+                          "categorie": "Zoogdieren",
+                          "aantalWaarnemingen": 5
+                        },
+                        {
+                          "categorie": "Insecten",
+                          "aantalWaarnemingen": 3
+                        },
+                        {
+                          "categorie": "Amfibieën",
+                          "aantalWaarnemingen": 0
+                        },
+                        {
+                          "categorie": "Reptielen",
+                          "aantalWaarnemingen": 0
+                        },
+                        {
+                          "categorie": "Vissen",
+                          "aantalWaarnemingen": 1
+                        },
+                        {
+                          "categorie": "Planten",
+                          "aantalWaarnemingen": 2
+                        },
+                        {
+                          "categorie": "Paddenstoelen",
+                          "aantalWaarnemingen": 4
+                        },
+                        {
+                          "categorie": "Overige",
+                          "aantalWaarnemingen": 0
+                        }
+                      ],
+                      "status": 200
+                    },
+                    "summary": "200 OK"
+                  }
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "description": "Haal alle **categorieën** op. Gebruik deze lijst om een keuzelijst te vullen: bij het toevoegen of aanpassen van een waarneming moet **categorie** één van deze waarden zijn.\n\n- **status**: Int\n- **data**: **\\[ \\]** van **{ }** met\n    - **categorie**: String\n    - **aantalWaarnemingen**: Int",
+        "operationId": "getSpottrApiCategorieen",
+        "x-fern-sdk-group-name": [
+          "categorieen"
+        ],
+        "x-fern-sdk-method-name": "categorieen"
+      }
+    },
+    "/spottr/api/waarnemingen": {
+      "get": {
+        "tags": [
+          "waarnemingen"
+        ],
+        "summary": "waarnemingen",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "soort",
+                          "omschrijving",
+                          "categorie",
+                          "aantal",
+                          "datumWaarneming",
+                          "latitude",
+                          "longitude",
+                          "afbeelding",
+                          "datumAangemaakt",
+                          "gebruikerAangemaaktId",
+                          "gebruikerAangemaaktAlias",
+                          "aantalLikes",
+                          "aantalOpmerkingen",
+                          "gebruikerGeliked"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "soort": {
+                            "type": "string"
+                          },
+                          "aantal": {
+                            "type": "integer"
+                          },
+                          "latitude": {
+                            "type": "number"
+                          },
+                          "categorie": {
+                            "type": "string"
+                          },
+                          "longitude": {
+                            "type": "number"
+                          },
+                          "afbeelding": {
+                            "type": "string",
+                            "format": "uri"
+                          },
+                          "aantalLikes": {
+                            "type": "integer"
+                          },
+                          "omschrijving": {
+                            "type": "string"
+                          },
+                          "datumAangepast": {
+                            "type": [
+                              "null"
+                            ]
+                          },
+                          "datumAangemaakt": {
+                            "type": "string"
+                          },
+                          "datumWaarneming": {
+                            "type": "string",
+                            "format": "date"
+                          },
+                          "gebruikerGeliked": {
+                            "type": "integer"
+                          },
+                          "aantalOpmerkingen": {
+                            "type": "integer"
+                          },
+                          "gebruikerAangemaaktId": {
+                            "type": "integer"
+                          },
+                          "gebruikerAangemaaktAlias": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "status": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "examples": {
+                  "200_OK": {
+                    "value": {
+                      "data": [
+                        {
+                          "id": 12,
+                          "soort": "IJsvogel",
+                          "aantal": 1,
+                          "latitude": 51.0543,
+                          "categorie": "Vogels",
+                          "longitude": 3.7174,
+                          "afbeelding": "https://stevenop.be/spottr/img/waarnemingen/12.jpg",
+                          "aantalLikes": 4,
+                          "omschrijving": "Zat een tiental minuten op een tak boven de Leie en dook twee keer naar een visje.",
+                          "datumAangepast": null,
+                          "datumAangemaakt": "2026-11-08 14:32:10",
+                          "datumWaarneming": "2026-11-08",
+                          "gebruikerGeliked": 1,
+                          "aantalOpmerkingen": 2,
+                          "gebruikerAangemaaktId": 3,
+                          "gebruikerAangemaaktAlias": "Vogelaar"
+                        },
+                        {
+                          "id": 9,
+                          "soort": "Vos",
+                          "aantal": 1,
+                          "latitude": null,
+                          "categorie": "Zoogdieren",
+                          "longitude": null,
+                          "afbeelding": null,
+                          "aantalLikes": 2,
+                          "omschrijving": "Stak 's avonds rustig de parking van de campus over.",
+                          "datumAangepast": "2026-11-06 08:12:03",
+                          "datumAangemaakt": "2026-11-05 21:04:55",
+                          "datumWaarneming": "2026-11-05",
+                          "gebruikerGeliked": 0,
+                          "aantalOpmerkingen": 0,
+                          "gebruikerAangemaaktId": 5,
+                          "gebruikerAangemaaktAlias": "Natuurfan"
+                        }
+                      ],
+                      "status": 200
+                    },
+                    "summary": "200 OK"
+                  }
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "description": "Haal alle **waarnemingen** op, de nieuwste (datumAangemaakt) eerst.\n\n- **status**: Int\n- **data**: **\\[ \\]** van **{ }** met\n    - **id**: Int\n    - **soort**: String\n    - **omschrijving**: String\n    - **categorie**: String\n    - **aantal**: Int\n    - **datumWaarneming**: String (datum, YYYY-MM-DD)\n    - **latitude**: Double (of null)\n    - **longitude**: Double (of null)\n    - **afbeelding**: String (volledige url, of null)\n    - **datumAangemaakt**: String (timestamp)\n    - **datumAangepast**: String (timestamp of null)\n    - **gebruikerAangemaaktId**: Int\n    - **gebruikerAangemaaktAlias**: String\n    - **aantalLikes**: Int\n    - **aantalOpmerkingen**: Int\n    - **gebruikerGeliked**: Int\n\n**gebruikerGeliked**: 1 als de ingelogde gebruiker deze waarneming geliked heeft, anders 0",
+        "operationId": "getSpottrApiWaarnemingen",
+        "x-fern-sdk-group-name": [
+          "waarnemingen"
+        ],
+        "x-fern-sdk-method-name": "waarnemingen"
+      },
+      "post": {
+        "tags": [
+          "waarnemingen"
+        ],
+        "summary": "waarnemingen",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "200_OK": {
+                    "value": {
+                      "id": 12,
+                      "status": 200,
+                      "message": "Waarneming werd toegevoegd"
+                    },
+                    "summary": "200 OK"
+                  }
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "ontbrekendeVelden"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "ontbrekendeVelden": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "400_Ongeldige_waarde": {
+                    "value": {
+                      "status": 400,
+                      "message": "Categorie 'Draken' bestaat niet"
+                    },
+                    "summary": "400 Ongeldige waarde"
+                  },
+                  "400_Ontbrekende_velden": {
+                    "value": {
+                      "status": 400,
+                      "message": "Niet alle vereiste velden werden meegegeven",
+                      "ontbrekendeVelden": [
+                        "soort",
+                        "datumWaarneming"
+                      ]
+                    },
+                    "summary": "400 Ontbrekende velden"
+                  }
+                }
+              }
+            },
+            "description": "Bad Request"
+          }
+        },
+        "description": "Voeg een nieuwe **waarneming** toe.\n\n**Request**:\n\n- **soort**: String (64)\n- **omschrijving**: String (1000)\n- **categorie**: String, moet voorkomen in de lijst van **/categorieen**\n- **aantal**: Int (minimum 1)\n- **datumWaarneming**: String (YYYY-MM-DD, niet in de toekomst)\n- **latitude**: Double (optioneel, van -90 tot 90)\n- **longitude**: Double (optioneel, van -180 tot 180)\n- **afbeelding**: File (optioneel, jpg/png/webp)\n\n**latitude** en **longitude** geef je samen mee, of laat je allebei weg. Als decimaalteken gebruik je een punt (51.0543).\n\n**Response**:\n\n- **status**: Int\n- **message**: String\n- **id**: Int\n\nIndien in de request velden ontbraken, geen id, maar wel\n\n- **ontbrekendeVelden**: \\[ \\] met 1 of meer Strings",
+        "operationId": "postSpottrApiWaarnemingen",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "soort",
+                  "omschrijving",
+                  "categorie",
+                  "aantal",
+                  "datumWaarneming",
+                  "latitude",
+                  "longitude",
+                  "afbeelding"
+                ],
+                "properties": {
+                  "soort": {
+                    "type": "string"
+                  },
+                  "aantal": {
+                    "type": "string"
+                  },
+                  "latitude": {
+                    "type": "string"
+                  },
+                  "categorie": {
+                    "type": "string"
+                  },
+                  "longitude": {
+                    "type": "string"
+                  },
+                  "afbeelding": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "omschrijving": {
+                    "type": "string"
+                  },
+                  "datumWaarneming": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-fern-sdk-group-name": [
+          "waarnemingen"
+        ],
+        "x-fern-sdk-method-name": "waarnemingen"
+      }
+    },
+    "/spottr/api/gebruiker/{id}": {
+      "get": {
+        "tags": [
+          "gebruikers"
+        ],
+        "summary": "gebruiker/:id",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "alias",
+                        "afbeelding",
+                        "aantalWaarnemingen"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "alias": {
+                          "type": "string"
+                        },
+                        "afbeelding": {
+                          "type": "string",
+                          "format": "uri"
+                        },
+                        "aantalWaarnemingen": {
+                          "type": "integer"
+                        }
+                      }
+                    },
+                    "status": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "examples": {
+                  "200_OK": {
+                    "value": {
+                      "data": {
+                        "id": 3,
+                        "alias": "Vogelaar",
+                        "afbeelding": "https://stevenop.be/spottr/img/gebruikers/3.png",
+                        "aantalWaarnemingen": 6
+                      },
+                      "status": 200
+                    },
+                    "summary": "200 OK"
+                  }
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "404_Onbekende_gebruiker": {
+                    "value": {
+                      "status": 404,
+                      "message": "Gebruiker met id 999 werd niet gevonden"
+                    },
+                    "summary": "404 Onbekende gebruiker"
+                  }
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string"
+            },
+            "example": "3",
+            "required": true,
+            "description": "id van de gebruiker"
+          }
+        ],
+        "description": "Haal de gegevens op van de gebruiker met id **:id**.\n\n- **status**: Int\n- **data**: **{ }** met\n    - **id**: Int\n    - **alias**: String\n    - **afbeelding**: String (volledige url, of null)\n    - **aantalWaarnemingen**: Int",
+        "operationId": "getSpottrApiGebruikerId",
+        "x-fern-sdk-group-name": [
+          "gebruikers"
+        ],
+        "x-fern-sdk-method-name": "gebruiker/:id"
+      }
+    },
+    "/spottr/api/waarnemingen/{id}": {
+      "get": {
+        "tags": [
+          "waarnemingen"
+        ],
+        "summary": "waarnemingen/:id",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "soort",
+                        "omschrijving",
+                        "categorie",
+                        "aantal",
+                        "datumWaarneming",
+                        "latitude",
+                        "longitude",
+                        "afbeelding",
+                        "datumAangemaakt",
+                        "gebruikerAangemaaktId",
+                        "gebruikerAangemaaktAlias",
+                        "aantalLikes",
+                        "aantalOpmerkingen",
+                        "gebruikerGeliked"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "soort": {
+                          "type": "string"
+                        },
+                        "aantal": {
+                          "type": "integer"
+                        },
+                        "latitude": {
+                          "type": "number"
+                        },
+                        "categorie": {
+                          "type": "string"
+                        },
+                        "longitude": {
+                          "type": "number"
+                        },
+                        "afbeelding": {
+                          "type": "string",
+                          "format": "uri"
+                        },
+                        "aantalLikes": {
+                          "type": "integer"
+                        },
+                        "omschrijving": {
+                          "type": "string"
+                        },
+                        "datumAangepast": {
+                          "type": [
+                            "null"
+                          ]
+                        },
+                        "datumAangemaakt": {
+                          "type": "string"
+                        },
+                        "datumWaarneming": {
+                          "type": "string",
+                          "format": "date"
+                        },
+                        "gebruikerGeliked": {
+                          "type": "integer"
+                        },
+                        "aantalOpmerkingen": {
+                          "type": "integer"
+                        },
+                        "gebruikerAangemaaktId": {
+                          "type": "integer"
+                        },
+                        "gebruikerAangemaaktAlias": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "status": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "examples": {
+                  "200_OK": {
+                    "value": {
+                      "data": {
+                        "id": 12,
+                        "soort": "IJsvogel",
+                        "aantal": 1,
+                        "latitude": 51.0543,
+                        "categorie": "Vogels",
+                        "longitude": 3.7174,
+                        "afbeelding": "https://stevenop.be/spottr/img/waarnemingen/12.jpg",
+                        "aantalLikes": 4,
+                        "omschrijving": "Zat een tiental minuten op een tak boven de Leie en dook twee keer naar een visje.",
+                        "datumAangepast": null,
+                        "datumAangemaakt": "2026-11-08 14:32:10",
+                        "datumWaarneming": "2026-11-08",
+                        "gebruikerGeliked": 1,
+                        "aantalOpmerkingen": 2,
+                        "gebruikerAangemaaktId": 3,
+                        "gebruikerAangemaaktAlias": "Vogelaar"
+                      },
+                      "status": 200
+                    },
+                    "summary": "200 OK"
+                  }
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "404_Onbekende_waarneming": {
+                    "value": {
+                      "status": 404,
+                      "message": "Waarneming met id 999 werd niet gevonden"
+                    },
+                    "summary": "404 Onbekende waarneming"
+                  }
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string"
+            },
+            "example": "12",
+            "required": true,
+            "description": "id van de waarneming"
+          }
+        ],
+        "description": "Haal de **waarneming** op met id **:id**.\n\n- **status**: Int\n- **data**: **{ }** met\n    - **id**: Int\n    - **soort**: String\n    - **omschrijving**: String\n    - **categorie**: String\n    - **aantal**: Int\n    - **datumWaarneming**: String (datum, YYYY-MM-DD)\n    - **latitude**: Double (of null)\n    - **longitude**: Double (of null)\n    - **afbeelding**: String (volledige url, of null)\n    - **datumAangemaakt**: String (timestamp)\n    - **datumAangepast**: String (timestamp of null)\n    - **gebruikerAangemaaktId**: Int\n    - **gebruikerAangemaaktAlias**: String\n    - **aantalLikes**: Int\n    - **aantalOpmerkingen**: Int\n    - **gebruikerGeliked**: Int\n\n**gebruikerGeliked**: 1 als de ingelogde gebruiker deze waarneming geliked heeft, anders 0",
+        "operationId": "getSpottrApiWaarnemingenId",
+        "x-fern-sdk-group-name": [
+          "waarnemingen"
+        ],
+        "x-fern-sdk-method-name": "waarnemingen/:id"
+      },
+      "post": {
+        "tags": [
+          "waarnemingen"
+        ],
+        "summary": "waarnemingen/:id",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "200_OK": {
+                    "value": {
+                      "status": 200,
+                      "message": "Waarneming werd aangepast"
+                    },
+                    "summary": "200 OK"
+                  }
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "403_Niet_de_eigenaar": {
+                    "value": {
+                      "status": 403,
+                      "message": "Je kan enkel je eigen waarnemingen aanpassen"
+                    },
+                    "summary": "403 Niet de eigenaar"
+                  }
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string"
+            },
+            "example": "12",
+            "required": true,
+            "description": "id van de waarneming"
+          }
+        ],
+        "description": "Update de **waarneming** met id **:id**.\n\nEen waarneming kan enkel aangepast worden door de gebruiker die ze aanmaakte.\n\n**Request**:\n\n- **soort**: String (64)\n- **omschrijving**: String (1000)\n- **categorie**: String, moet voorkomen in de lijst van **/categorieen**\n- **aantal**: Int (minimum 1)\n- **datumWaarneming**: String (YYYY-MM-DD, niet in de toekomst)\n- **latitude**: Double (optioneel, van -90 tot 90)\n- **longitude**: Double (optioneel, van -180 tot 180)\n- **afbeelding**: File (optioneel, jpg/png/webp)\n\n**latitude** en **longitude** geef je samen mee, of laat je allebei weg. Als decimaalteken gebruik je een punt (51.0543).\n- **verwijderAfbeelding**: \"false\" of \"true\" (optioneel, default \"false\")\n\n_**Locatie wijzigen**_:\n\n- geef latitude en longitude mee -> nieuwe locatie wordt gebruikt\n- laat latitude en longitude weg (of leeg) -> locatie wordt verwijderd\n\n_**Afbeelding wijzigen**_:\n\n- geef een andere file mee -> nieuwe afbeelding wordt gebruikt\n- geef geen file mee (geen afbeelding) -> bestaande afbeelding wordt behouden\n- zet verwijderAfbeelding op \"true\" en de afbeelding wordt verwijderd\n\n**Response**:\n\n- **status**: Int\n- **message**: String\n\nIndien in de request velden ontbraken, ook:\n\n- **ontbrekendeVelden**: \\[ \\] met 1 of meer Strings",
+        "operationId": "postSpottrApiWaarnemingenId",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "soort",
+                  "omschrijving",
+                  "categorie",
+                  "aantal",
+                  "datumWaarneming",
+                  "latitude",
+                  "longitude",
+                  "afbeelding",
+                  "verwijderAfbeelding"
+                ],
+                "properties": {
+                  "soort": {
+                    "type": "string"
+                  },
+                  "aantal": {
+                    "type": "string"
+                  },
+                  "latitude": {
+                    "type": "string"
+                  },
+                  "categorie": {
+                    "type": "string"
+                  },
+                  "longitude": {
+                    "type": "string"
+                  },
+                  "afbeelding": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "omschrijving": {
+                    "type": "string"
+                  },
+                  "datumWaarneming": {
+                    "type": "string"
+                  },
+                  "verwijderAfbeelding": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-fern-sdk-group-name": [
+          "waarnemingen"
+        ],
+        "x-fern-sdk-method-name": "waarnemingen/:id"
+      },
+      "delete": {
+        "tags": [
+          "waarnemingen"
+        ],
+        "summary": "waarnemingen/:id",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "200_OK": {
+                    "value": {
+                      "status": 200,
+                      "message": "Waarneming werd verwijderd"
+                    },
+                    "summary": "200 OK"
+                  }
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "403_Niet_de_eigenaar": {
+                    "value": {
+                      "status": 403,
+                      "message": "Je kan enkel je eigen waarnemingen verwijderen"
+                    },
+                    "summary": "403 Niet de eigenaar"
+                  }
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string"
+            },
+            "example": "12",
+            "required": true,
+            "description": "id van de waarneming"
+          }
+        ],
+        "description": "Verwijder de **waarneming** met id **:id**.\n\nKan enkel als de ingelogde gebruiker deze waarneming heeft toegevoegd. De likes en opmerkingen bij deze waarneming worden mee verwijderd.\n\n- **status**: Int\n- **message**: String",
+        "operationId": "deleteSpottrApiWaarnemingenId",
+        "x-fern-sdk-group-name": [
+          "waarnemingen"
+        ],
+        "x-fern-sdk-method-name": "waarnemingen/:id"
+      }
+    },
+    "/spottr/api/logs/topRequesters": {
+      "get": {
+        "tags": [
+          "logs"
+        ],
+        "summary": "logs/topRequesters",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          }
+        },
+        "description": "Haal de top op van de meest actieve gebruikers.\n\n**Enkel voor docenten**, sorry ;-)",
+        "operationId": "getSpottrApiLogsToprequesters",
+        "x-fern-sdk-group-name": [
+          "logs"
+        ],
+        "x-fern-sdk-method-name": "logs/topRequesters"
+      }
+    },
+    "/spottr/api/gebruiker/{id}/likes": {
+      "get": {
+        "tags": [
+          "gebruikers"
+        ],
+        "summary": "gebruiker/:id/likes",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "soort",
+                          "omschrijving",
+                          "categorie",
+                          "aantal",
+                          "datumWaarneming",
+                          "datumAangemaakt",
+                          "datumAangepast",
+                          "gebruikerAangemaaktId",
+                          "gebruikerAangemaaktAlias",
+                          "aantalLikes",
+                          "aantalOpmerkingen",
+                          "gebruikerGeliked"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "soort": {
+                            "type": "string"
+                          },
+                          "aantal": {
+                            "type": "integer"
+                          },
+                          "latitude": {
+                            "type": [
+                              "null"
+                            ]
+                          },
+                          "categorie": {
+                            "type": "string"
+                          },
+                          "longitude": {
+                            "type": [
+                              "null"
+                            ]
+                          },
+                          "afbeelding": {
+                            "type": [
+                              "null"
+                            ]
+                          },
+                          "aantalLikes": {
+                            "type": "integer"
+                          },
+                          "omschrijving": {
+                            "type": "string"
+                          },
+                          "datumAangepast": {
+                            "type": "string"
+                          },
+                          "datumAangemaakt": {
+                            "type": "string"
+                          },
+                          "datumWaarneming": {
+                            "type": "string",
+                            "format": "date"
+                          },
+                          "gebruikerGeliked": {
+                            "type": "integer"
+                          },
+                          "aantalOpmerkingen": {
+                            "type": "integer"
+                          },
+                          "gebruikerAangemaaktId": {
+                            "type": "integer"
+                          },
+                          "gebruikerAangemaaktAlias": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "status": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "examples": {
+                  "200_OK": {
+                    "value": {
+                      "data": [
+                        {
+                          "id": 9,
+                          "soort": "Vos",
+                          "aantal": 1,
+                          "latitude": null,
+                          "categorie": "Zoogdieren",
+                          "longitude": null,
+                          "afbeelding": null,
+                          "aantalLikes": 2,
+                          "omschrijving": "Stak 's avonds rustig de parking van de campus over.",
+                          "datumAangepast": "2026-11-06 08:12:03",
+                          "datumAangemaakt": "2026-11-05 21:04:55",
+                          "datumWaarneming": "2026-11-05",
+                          "gebruikerGeliked": 0,
+                          "aantalOpmerkingen": 0,
+                          "gebruikerAangemaaktId": 5,
+                          "gebruikerAangemaaktAlias": "Natuurfan"
+                        }
+                      ],
+                      "status": 200
+                    },
+                    "summary": "200 OK"
+                  }
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string"
+            },
+            "example": "3",
+            "required": true,
+            "description": "id van de gebruiker"
+          }
+        ],
+        "description": "Haal de waarnemingen op die **geliked** werden door de gebruiker met id **:id**.\n\nDe objecten hebben exact dezelfde vorm als bij **GET /waarnemingen**.\n\n- **status**: Int\n- **data**: **\\[ \\]** van **{ }** met\n    - **id**: Int\n    - **soort**: String\n    - **omschrijving**: String\n    - **categorie**: String\n    - **aantal**: Int\n    - **datumWaarneming**: String (datum, YYYY-MM-DD)\n    - **latitude**: Double (of null)\n    - **longitude**: Double (of null)\n    - **afbeelding**: String (volledige url, of null)\n    - **datumAangemaakt**: String (timestamp)\n    - **datumAangepast**: String (timestamp of null)\n    - **gebruikerAangemaaktId**: Int\n    - **gebruikerAangemaaktAlias**: String\n    - **aantalLikes**: Int\n    - **aantalOpmerkingen**: Int\n    - **gebruikerGeliked**: Int\n\n**gebruikerGeliked**: 1 als de ingelogde gebruiker deze waarneming geliked heeft, anders 0",
+        "operationId": "getSpottrApiGebruikerIdLikes",
+        "x-fern-sdk-group-name": [
+          "gebruikers"
+        ],
+        "x-fern-sdk-method-name": "gebruiker/:id/likes"
+      }
+    },
+    "/spottr/api/waarnemingen/{id}/like": {
+      "post": {
+        "tags": [
+          "likes"
+        ],
+        "summary": "waarnemingen/:id/like",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "200_OK": {
+                    "value": {
+                      "status": 200,
+                      "message": "Like werd toegevoegd"
+                    },
+                    "summary": "200 OK"
+                  }
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "400_Al_geliked": {
+                    "value": {
+                      "status": 400,
+                      "message": "Je hebt deze waarneming al geliked"
+                    },
+                    "summary": "400 Al geliked"
+                  },
+                  "400_Eigen_waarneming": {
+                    "value": {
+                      "status": 400,
+                      "message": "Je kan je eigen waarneming niet liken. Naughty, Naughty!"
+                    },
+                    "summary": "400 Eigen waarneming"
+                  }
+                }
+              }
+            },
+            "description": "Bad Request"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string"
+            },
+            "example": "12",
+            "required": true,
+            "description": "id van de waarneming"
+          }
+        ],
+        "description": "Voeg een **like** toe aan de waarneming met id **:id**.\n\nEen waarneming kan door een gebruiker maximum 1 keer geliked worden. Een eigen waarneming liken kan niet.\n\n- **status**: Int\n- **message**: String",
+        "operationId": "postSpottrApiWaarnemingenIdLike",
+        "x-fern-sdk-group-name": [
+          "likes"
+        ],
+        "x-fern-sdk-method-name": "waarnemingen/:id/like"
+      },
+      "delete": {
+        "tags": [
+          "likes"
+        ],
+        "summary": "waarnemingen/:id/like",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "200_OK": {
+                    "value": {
+                      "status": 200,
+                      "message": "Like werd verwijderd"
+                    },
+                    "summary": "200 OK"
+                  }
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "404_Niet_geliked": {
+                    "value": {
+                      "status": 404,
+                      "message": "Je had deze waarneming nog niet geliked"
+                    },
+                    "summary": "404 Niet geliked"
+                  }
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string"
+            },
+            "example": "12",
+            "required": true,
+            "description": "id van de waarneming"
+          }
+        ],
+        "description": "**Verwijder** de **like** van de ingelogde gebruiker op de waarneming met id **:id**.\n\n- **status**: Int\n- **message**: String",
+        "operationId": "deleteSpottrApiWaarnemingenIdLike",
+        "x-fern-sdk-group-name": [
+          "likes"
+        ],
+        "x-fern-sdk-method-name": "waarnemingen/:id/like"
+      }
+    },
+    "/spottr/api/waarnemingen/{id}/likes": {
+      "get": {
+        "tags": [
+          "likes"
+        ],
+        "summary": "waarnemingen/:id/likes",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "gebruikerId",
+                          "alias",
+                          "datum"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "alias": {
+                            "type": "string"
+                          },
+                          "datum": {
+                            "type": "string"
+                          },
+                          "gebruikerId": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    },
+                    "status": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "examples": {
+                  "200_OK": {
+                    "value": {
+                      "data": [
+                        {
+                          "id": 31,
+                          "alias": "Natuurfan",
+                          "datum": "2026-11-08 16:01:12",
+                          "gebruikerId": 5
+                        },
+                        {
+                          "id": 35,
+                          "alias": "Uiltje",
+                          "datum": "2026-11-09 09:44:30",
+                          "gebruikerId": 8
+                        }
+                      ],
+                      "status": 200
+                    },
+                    "summary": "200 OK"
+                  }
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string"
+            },
+            "example": "12",
+            "required": true,
+            "description": "id van de waarneming"
+          }
+        ],
+        "description": "Haal alle likes voor de waarneming met id **:id** op.\n\n- **status**: Int\n- **data**: **\\[ \\]** van **{ }** met\n    - **id**: Int\n    - **gebruikerId**: Int\n    - **alias**: String\n    - **datum**: String (timestamp)",
+        "operationId": "getSpottrApiWaarnemingenIdLikes",
+        "x-fern-sdk-group-name": [
+          "likes"
+        ],
+        "x-fern-sdk-method-name": "waarnemingen/:id/likes"
+      }
+    },
+    "/spottr/api/gebruiker/{id}/waarnemingen": {
+      "get": {
+        "tags": [
+          "gebruikers"
+        ],
+        "summary": "gebruiker/:id/waarnemingen",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "soort",
+                          "omschrijving",
+                          "categorie",
+                          "aantal",
+                          "datumWaarneming",
+                          "latitude",
+                          "longitude",
+                          "afbeelding",
+                          "datumAangemaakt",
+                          "gebruikerAangemaaktId",
+                          "gebruikerAangemaaktAlias",
+                          "aantalLikes",
+                          "aantalOpmerkingen",
+                          "gebruikerGeliked"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "soort": {
+                            "type": "string"
+                          },
+                          "aantal": {
+                            "type": "integer"
+                          },
+                          "latitude": {
+                            "type": "number"
+                          },
+                          "categorie": {
+                            "type": "string"
+                          },
+                          "longitude": {
+                            "type": "number"
+                          },
+                          "afbeelding": {
+                            "type": "string",
+                            "format": "uri"
+                          },
+                          "aantalLikes": {
+                            "type": "integer"
+                          },
+                          "omschrijving": {
+                            "type": "string"
+                          },
+                          "datumAangepast": {
+                            "type": [
+                              "null"
+                            ]
+                          },
+                          "datumAangemaakt": {
+                            "type": "string"
+                          },
+                          "datumWaarneming": {
+                            "type": "string",
+                            "format": "date"
+                          },
+                          "gebruikerGeliked": {
+                            "type": "integer"
+                          },
+                          "aantalOpmerkingen": {
+                            "type": "integer"
+                          },
+                          "gebruikerAangemaaktId": {
+                            "type": "integer"
+                          },
+                          "gebruikerAangemaaktAlias": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "status": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "examples": {
+                  "200_OK": {
+                    "value": {
+                      "data": [
+                        {
+                          "id": 12,
+                          "soort": "IJsvogel",
+                          "aantal": 1,
+                          "latitude": 51.0543,
+                          "categorie": "Vogels",
+                          "longitude": 3.7174,
+                          "afbeelding": "https://stevenop.be/spottr/img/waarnemingen/12.jpg",
+                          "aantalLikes": 4,
+                          "omschrijving": "Zat een tiental minuten op een tak boven de Leie en dook twee keer naar een visje.",
+                          "datumAangepast": null,
+                          "datumAangemaakt": "2026-11-08 14:32:10",
+                          "datumWaarneming": "2026-11-08",
+                          "gebruikerGeliked": 1,
+                          "aantalOpmerkingen": 2,
+                          "gebruikerAangemaaktId": 3,
+                          "gebruikerAangemaaktAlias": "Vogelaar"
+                        },
+                        {
+                          "id": 4,
+                          "soort": "Blauwe reiger",
+                          "aantal": 3,
+                          "latitude": 51.0601,
+                          "categorie": "Vogels",
+                          "longitude": 3.729,
+                          "afbeelding": "https://stevenop.be/spottr/img/waarnemingen/4.jpg",
+                          "aantalLikes": 1,
+                          "omschrijving": "Drie reigers samen aan de rand van de vijver.",
+                          "datumAangepast": null,
+                          "datumAangemaakt": "2026-10-21 10:15:42",
+                          "datumWaarneming": "2026-10-21",
+                          "gebruikerGeliked": 0,
+                          "aantalOpmerkingen": 0,
+                          "gebruikerAangemaaktId": 3,
+                          "gebruikerAangemaaktAlias": "Vogelaar"
+                        }
+                      ],
+                      "status": 200
+                    },
+                    "summary": "200 OK"
+                  }
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string"
+            },
+            "example": "3",
+            "required": true,
+            "description": "id van de gebruiker"
+          }
+        ],
+        "description": "Haal de waarnemingen op **gemaakt** door de gebruiker met id **:id**, de nieuwste eerst.\n\nDe objecten hebben exact dezelfde vorm als bij **GET /waarnemingen**.\n\n- **status**: Int\n- **data**: **\\[ \\]** van **{ }** met\n    - **id**: Int\n    - **soort**: String\n    - **omschrijving**: String\n    - **categorie**: String\n    - **aantal**: Int\n    - **datumWaarneming**: String (datum, YYYY-MM-DD)\n    - **latitude**: Double (of null)\n    - **longitude**: Double (of null)\n    - **afbeelding**: String (volledige url, of null)\n    - **datumAangemaakt**: String (timestamp)\n    - **datumAangepast**: String (timestamp of null)\n    - **gebruikerAangemaaktId**: Int\n    - **gebruikerAangemaaktAlias**: String\n    - **aantalLikes**: Int\n    - **aantalOpmerkingen**: Int\n    - **gebruikerGeliked**: Int\n\n**gebruikerGeliked**: 1 als de ingelogde gebruiker deze waarneming geliked heeft, anders 0",
+        "operationId": "getSpottrApiGebruikerIdWaarnemingen",
+        "x-fern-sdk-group-name": [
+          "gebruikers"
+        ],
+        "x-fern-sdk-method-name": "gebruiker/:id/waarnemingen"
+      }
+    },
+    "/spottr/api/waarnemingen/{id}/opmerking": {
+      "post": {
+        "tags": [
+          "opmerkingen"
+        ],
+        "summary": "waarnemingen/:id/opmerking",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "200_OK": {
+                    "value": {
+                      "id": 7,
+                      "status": 200,
+                      "message": "Opmerking werd toegevoegd"
+                    },
+                    "summary": "200 OK"
+                  }
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "400_Al_een_opmerking": {
+                    "value": {
+                      "status": 400,
+                      "message": "Je hebt al een opmerking geplaatst bij deze waarneming"
+                    },
+                    "summary": "400 Al een opmerking"
+                  },
+                  "400_Eigen_waarneming": {
+                    "value": {
+                      "status": 400,
+                      "message": "Je kan geen opmerking plaatsen bij je eigen waarneming"
+                    },
+                    "summary": "400 Eigen waarneming"
+                  }
+                }
+              }
+            },
+            "description": "Bad Request"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string"
+            },
+            "example": "12",
+            "required": true,
+            "description": "id van de waarneming"
+          }
+        ],
+        "description": "Voeg een **opmerking** toe aan de waarneming met id **:id**.\n\nEen gebruiker kan maximum 1 opmerking toevoegen aan een waarneming, en niet bij een eigen waarneming.\n\n**Request**:\n\n- **opmerking**: String (255)\n\n**Response**:\n\n- **status**: Int\n- **message**: String\n- **id**: Int\n\nIndien in de request velden ontbraken, geen id, maar wel\n\n- **ontbrekendeVelden**: \\[ \\] met 1 of meer Strings",
+        "operationId": "postSpottrApiWaarnemingenIdOpmerking",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "opmerking"
+                ],
+                "properties": {
+                  "opmerking": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-fern-sdk-group-name": [
+          "opmerkingen"
+        ],
+        "x-fern-sdk-method-name": "waarnemingen/:id/opmerking"
+      },
+      "delete": {
+        "tags": [
+          "opmerkingen"
+        ],
+        "summary": "waarnemingen/:id/opmerking",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "200_OK": {
+                    "value": {
+                      "status": 200,
+                      "message": "Opmerking werd verwijderd"
+                    },
+                    "summary": "200 OK"
+                  }
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string"
+            },
+            "example": "12",
+            "required": true,
+            "description": "id van de waarneming"
+          }
+        ],
+        "description": "**Verwijder de opmerking** van de ingelogde gebruiker bij de waarneming met id **:id**.\n\nEnkel een eigen opmerking kan verwijderd worden.\n\n- **status**: Int\n- **message**: String",
+        "operationId": "deleteSpottrApiWaarnemingenIdOpmerking",
+        "x-fern-sdk-group-name": [
+          "opmerkingen"
+        ],
+        "x-fern-sdk-method-name": "waarnemingen/:id/opmerking"
+      }
+    },
+    "/spottr/api/waarnemingen/{id}/opmerkingen": {
+      "get": {
+        "tags": [
+          "opmerkingen"
+        ],
+        "summary": "waarnemingen/:id/opmerkingen",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "gebruikerId",
+                          "alias",
+                          "datum",
+                          "opmerking"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "alias": {
+                            "type": "string"
+                          },
+                          "datum": {
+                            "type": "string"
+                          },
+                          "opmerking": {
+                            "type": "string"
+                          },
+                          "gebruikerId": {
+                            "type": "integer"
+                          },
+                          "datumAangepast": {
+                            "type": [
+                              "null"
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "status": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "examples": {
+                  "200_OK": {
+                    "value": {
+                      "data": [
+                        {
+                          "id": 7,
+                          "alias": "Natuurfan",
+                          "datum": "2026-11-08 17:20:05",
+                          "opmerking": "Prachtig! Op die plek zie ik er ook regelmatig een.",
+                          "gebruikerId": 5,
+                          "datumAangepast": null
+                        }
+                      ],
+                      "status": 200
+                    },
+                    "summary": "200 OK"
+                  }
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string"
+            },
+            "example": "12",
+            "required": true,
+            "description": "id van de waarneming"
+          }
+        ],
+        "description": "Haal alle **opmerkingen** bij de waarneming met id **:id** op, de oudste eerst.\n\n- **status**: Int\n- **data**: **\\[ \\]** van **{ }** met\n    - **id**: Int\n    - **gebruikerId**: Int\n    - **alias**: String\n    - **datum**: String (timestamp)\n    - **datumAangepast**: String (timestamp of null)\n    - **opmerking**: String",
+        "operationId": "getSpottrApiWaarnemingenIdOpmerkingen",
+        "x-fern-sdk-group-name": [
+          "opmerkingen"
+        ],
+        "x-fern-sdk-method-name": "waarnemingen/:id/opmerkingen"
+      }
+    },
+    "/spottr/api/waarnemingen/{id}/opmerking/{id2}": {
+      "post": {
+        "tags": [
+          "opmerkingen"
+        ],
+        "summary": "waarnemingen/:id/opmerking/:id2",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "200_OK": {
+                    "value": {
+                      "status": 200,
+                      "message": "Opmerking werd aangepast"
+                    },
+                    "summary": "200 OK"
+                  }
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "403_Niet_de_eigenaar": {
+                    "value": {
+                      "status": 403,
+                      "message": "Je kan enkel je eigen opmerking aanpassen"
+                    },
+                    "summary": "403 Niet de eigenaar"
+                  }
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string"
+            },
+            "example": "12",
+            "required": true,
+            "description": "id van de waarneming"
+          },
+          {
+            "in": "path",
+            "name": "id2",
+            "schema": {
+              "type": "string"
+            },
+            "example": "7",
+            "required": true,
+            "description": "id van de opmerking"
+          }
+        ],
+        "description": "**Pas** de **opmerking** met id **:id2** bij de waarneming met id **:id** **aan**.\n\nEnkel een eigen opmerking kan aangepast worden.\n\n**Request**:\n\n- **opmerking**: String (255)\n\n**Response**:\n\n- **status**: Int\n- **message**: String\n\nIndien in de request velden ontbraken, ook:\n\n- **ontbrekendeVelden**: \\[ \\] met 1 of meer Strings",
+        "operationId": "postSpottrApiWaarnemingenIdOpmerkingId2",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "opmerking"
+                ],
+                "properties": {
+                  "opmerking": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-fern-sdk-group-name": [
+          "opmerkingen"
+        ],
+        "x-fern-sdk-method-name": "waarnemingen/:id/opmerking/:id2"
+      }
+    }
+  },
+  "openapi": "3.1.0",
+  "servers": [
+    {
+      "url": "https://stevenop.be"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  }
+}

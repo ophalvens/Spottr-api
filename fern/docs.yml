@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=https://schema.buildwithfern.dev/docs-yml.json
+
+instances:
+  - url: spottr.docs.buildwithfern.com
+title: Spottr | Documentation
+layout:
+  searchbar-placement: header
+  page-width: full
+navigation:
+  - api: SPOTTR
+    slug: spottr
+    flattened: false
+    layout:
+      - gebruikers:
+          summary: docs/pages/gebruikers-overview.mdx
+      - waarnemingen:
+          summary: docs/pages/waarnemingen-overview.mdx
+      - likes:
+          summary: docs/pages/likes-overview.mdx
+      - opmerkingen:
+          summary: docs/pages/opmerkingen-overview.mdx
+      - categorieen:
+          summary: docs/pages/categorieen-overview.mdx
+      - logs:
+          summary: docs/pages/logs-overview.mdx
+    summary: docs/pages/collection-overview.mdx
+colors:
+  accent-primary:
+    light: "#008700"
+    dark: "#4ADE80"
+  background:
+    light: "#FFFFFF"
+    dark: "#111113"
+  border:
+    light: "#E5E7EB"
+    dark: "#222325"
+theme:
+  page-actions: toolbar
+  footer-nav: minimal
+logo:
+  dark: docs/assets/logo-dark.svg
+  light: docs/assets/logo.svg
+  height: 20
+favicon: docs/assets/favicon.svg
+css:
+  - styles.css
+  - docs/assets/onboarding-theme.css
+typography:
+  headingsFont:
+    name: Space Grotesk
+  bodyFont:
+    name: Outfit

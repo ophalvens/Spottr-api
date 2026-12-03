@@ -1,0 +1,10 @@
+{
+  "desiredContentHash": "b532841602dacd96d36751a90e3edbbcbee934375005c8fa81d2f05be19ab381",
+  "docsUrl": "https://spottr.docs.buildwithfern.com",
+  "starter": {
+    "repoOwner": "fern-api",
+    "repoName": "docs-starter-internal",
+    "commitSha": "572bf89d934c52de747c1fad185136827eeb0ce7",
+    "label": "2026-11-19-layout3-centered-tabs"
+  }
+}
